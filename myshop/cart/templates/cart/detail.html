@@ -1,0 +1,112 @@
+{% extends "shop/base.html" %}
+{% load static %}
+
+{% block title %}Корзина{% endblock %}
+
+{% block content %}
+<style>
+    table.cart {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+    }
+
+    table.cart th,
+    table.cart td {
+        border: 1px solid #ccc;
+        padding: 10px;
+        text-align: center;
+    }
+
+    table.cart .num {
+        font-weight: bold;
+    }
+
+    table.cart .total td {
+        font-size: 18px;
+        font-weight: bold;
+        background-color: #f4f4f4;
+    }
+
+    a.button {
+        display: inline-block;
+        padding: 10px 20px;
+        background-color: #3f51b5;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        margin-right: 10px;
+    }
+
+    a.remove-button {
+        color: red;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .cart img {
+        width: 100px;
+        border-radius: 5px;
+    }
+</style>
+
+<h1>Ваша корзина</h1>
+
+{% if cart %}
+<table class="cart">
+    <thead>
+        <tr>
+            <th>Изображение</th>
+            <th>Продукт</th>
+            <th>Количество</th>
+            <th>Удалить</th>
+            <th>Цена за 1 шт.</th>
+            <th>Общая цена</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in cart %}
+        {% with product=item.product %}
+        <tr>
+            <td>
+                <a href="{{ product.get_absolute_url }}">
+                    <img src="{% if product.image %}{{ product.image.url }}{% else %}{% static 'img/no_image.png' %}{% endif %}">
+                </a>
+            </td>
+            <td>{{ product.name }}</td>
+            <td>
+                <form action="{% url 'cart:cart_add' product.id %}" method="post">
+                    {{ item.update_quantity_form.quantity }}
+                    {{ item.update_quantity_form.override }}
+                    {% csrf_token %}
+                    <input type="submit" value="Обновить">
+                </form>
+            </td>
+            <td>
+                <a href="{% url 'cart:cart_remove' product.id %}" class="remove-button">Удалить</a>
+            </td>
+            <td class="num">${{ item.price }}</td>
+            <td class="num">${{ item.total_price }}</td>
+        </tr>
+        {% endwith %}
+        {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr class="total">
+            <td colspan="5">Общая стоимость:</td>
+            <td class="num">${{ cart.get_total_price }}</td>
+        </tr>
+    </tfoot>
+</table>
+
+<p>
+    <a href="{% url 'shop:product_list' %}" class="button">Продолжить покупки</a>
+    <a href="{% url 'orders:order_create' %}" class="button">Оформить заказ</a>
+</p>
+{% else %}
+    <p>Корзина пуста.</p>
+    <a href="{% url 'shop:product_list' %}" class="button">Перейти в магазин</a>
+{% endif %}
+
+{% endblock %}
+
